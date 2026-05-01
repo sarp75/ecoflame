@@ -1,5 +1,5 @@
 "use client";
-
+import { lorem } from "@/lib/lorem"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import React, { useEffect, useState } from "react";
 import Loading from "@/app/loading";
@@ -25,6 +25,7 @@ import { type DecisionResult, evaluateDecision } from "@/lib/player-decision";
 import { baseTasks, localizeTasks, type LocalizedTask } from "@/lib/tasks";
 import { useLang } from "@/components/lang-provider";
 
+const fall_line = 20;
 //import { textToColor } from "@/lib/profile";
 
 /*
@@ -204,6 +205,23 @@ export default function Page() {
               {me.coins}
             </Badge>
           </div>
+
+        </div>
+        <div id="progressBar" className="w-1/4 fixed right-20 top-5">
+          <div className="w-full h-4 rounded-full bg-white/20">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-green-400 to-blue-400 hover:from-blue-300 hover:to-green-300 transition-all duration-500"
+              style={{ width: `${(me.total_xp % 40) / 40 * 100}%` }}
+            ></div>
+            <center>    <Badge
+              variant="default"
+              className="h-6 min-w-6 rounded-full px-1 text-center bg-green-500 text-lg font-extrabold pt-1"
+            >
+              {(me.total_xp % 40)}/40 {sarpTr("TP", "XP")}
+            </Badge>
+
+              <h1 className=""></h1></center>
+          </div>
         </div>
       </div>
       <div
@@ -217,7 +235,9 @@ export default function Page() {
         className="flex h-16 w-full justify-center items-stretch mb-3 text-center"
       >
         <Button className="h-full flex-1" asChild>
-          <Link href="/savas">{sarpTr("Savaş", "Battle")}</Link>
+          <Link href="/savas">
+            <img src={"/images/image2.png"} className="w-14 h-14 object-contain"></img>
+            {sarpTr("Savaş", "Battle")}</Link>
         </Button>
         <Drawer>
           <DrawerTrigger asChild>
@@ -376,6 +396,11 @@ export default function Page() {
                         >
                           <div className="flex items-center justify-between">
                             <span className="text-sm font-medium dark:text-white">
+                              <img src={{
+                                "recycle-paper": "https://minecraft.wiki/images/Paper_JE2_BE2.png?9c3be",
+                                "recycle-plastic": "https://minecraft.wiki/images/Prismarine_Shard_JE2_BE2.png?ef03b",
+                                "recycle-glass": "https://minecraft.wiki/images/Glass_Bottle_JE2_BE2.png?4b45e"
+                              }[task.id] ?? "/images/i-15.png"} className="w-6 h-6 object-contain inline-block mr-1" />
                               {task.name}
                             </span>
                             <Badge variant="secondary">+{task.xp} XP</Badge>
@@ -454,142 +479,148 @@ export default function Page() {
               }}
             >
               {sarpTr("Sıralama", "Leaderboard")}
-             </Button>
-           </DrawerTrigger>
-           <DrawerContent>
-             <Tabs className="w-full max-w-md px-8" defaultValue="global">
-               <TabsList className="w-full justify-evenly  mt-4">
-                 <TabsTrigger value="global">Global</TabsTrigger>
-                 <TabsTrigger value="class">{sarpTr("Sınıf", "Class")}</TabsTrigger>
-               </TabsList>
-               <TabsContent value="global">
-                 <div className="mx-auto w-full max-w-sm">
-                   <ScrollArea className="w-full h-92 mb-8 rounded-md border">
-                     <div className="p-4 space-y-2">
-                       {globalLeaders ? (
-                         globalLeaders.map((user, index) => (
-                           <React.Fragment key={user.user_id}>
-                             {index > 0 && <Separator className="my-2" />}
-                             <div
-                               className={cn(
-                                 "flex items-center gap-3",
-                                 user.user_id === me.user_id ? "font-semibold" : "",
-                               )}
-                             >
-                               <Badge variant="secondary">{index + 1}</Badge>
-                               <Avatar>
-                                 <AvatarImage alt={user.name} />
-                                 <AvatarFallback
-                                   style={{
-                                     backgroundColor: textToColor(user.name),
-                                   }}
-                                 >
-                                   {user.name.charAt(0).toUpperCase()}
-                                 </AvatarFallback>
-                               </Avatar>
-                               <div className="flex flex-col flex-1">
-                                 <span className="text-sm dark:text-white">
-                                   {user.name}
-                                 </span>
-                                 <span className="text-xs text-muted-foreground">
-                                   {user.class}
-                                 </span>
-                               </div>
-                               <Badge
-                                 variant="default"
-                                 className="h-5 min-w-5 rounded-full px-1 text-center bg-blue-500"
-                               >
-                                 {xpToLevel(user.total_xp)}
-                               </Badge>
-                               <Badge
-                                 variant="default"
-                                 className="h-6 min-w-6 rounded-full px-1 text-center bg-green-500"
-                               >
-                                 {user.coins}
-                               </Badge>
-                             </div>
-                           </React.Fragment>
-                         ))
-                       ) : (
-                         <>
-                           <div className="flex items-center gap-3">
-                             <Skeleton className="h-6 w-6 rounded-full" />
-                             <Skeleton className="h-8 w-32" />
-                           </div>
-                           <Separator className="my-2" />
-                           <div className="flex items-center gap-3">
-                             <Skeleton className="h-6 w-6 rounded-full" />
-                             <Skeleton className="h-8 w-32" />
-                           </div>
-                         </>
-                       )}
-                     </div>
-                   </ScrollArea>
-                 </div>
-               </TabsContent>
-               <TabsContent value="class">
-                 <div className="mx-auto w-full max-w-sm">
-                   <ScrollArea className="w-full h-92 mb-8 rounded-md border">
-                     <div className="p-4 space-y-2">
-                       {classLeaders ? (
-                         classLeaders.map((entry, index) => (
-                           <React.Fragment key={entry.class}>
-                             {index > 0 && <Separator className="my-2" />}
-                             <div className="flex items-center gap-3">
-                               <Badge variant="secondary">{index + 1}</Badge>
-                               <Avatar>
-                                 <AvatarImage alt={entry.class} />
-                                 <AvatarFallback
-                                   style={{
-                                     backgroundColor: textToColor(entry.class),
-                                   }}
-                                 >
-                                   {entry.class.slice(0, 2).toUpperCase()}
-                                 </AvatarFallback>
-                               </Avatar>
-                               <div className="flex flex-col flex-1">
-                                 <span className="text-sm dark:text-white">
-                                   {entry.class}
-                                 </span>
-                                 <span className="text-xs text-muted-foreground">
-                                   {sarpTr("Toplam XP", "Total XP")}
-                                 </span>
-                               </div>
-                               <Badge
-                                 variant="default"
-                                 className="h-5 min-w-5 rounded-full px-1 text-center bg-blue-500"
-                               >
-                                 {entry.t_xp}
-                               </Badge>
-                             </div>
-                           </React.Fragment>
-                         ))
-                       ) : (
-                         <>
-                           <div className="flex items-center gap-3">
-                             <Skeleton className="h-6 w-6 rounded-full" />
-                             <Skeleton className="h-8 w-32" />
-                           </div>
-                           <Separator className="my-2" />
-                           <div className="flex items-center gap-3">
-                             <Skeleton className="h-6 w-6 rounded-full" />
-                             <Skeleton className="h-8 w-32" />
-                           </div>
-                         </>
-                       )}
-                     </div>
-                   </ScrollArea>
-                 </div>
-               </TabsContent>
-             </Tabs>
-           </DrawerContent>
-         </Drawer>
-       </div>
-     </div>
+            </Button>
+          </DrawerTrigger>
+          <DrawerContent>
+            <Tabs className="w-full max-w-md px-8" defaultValue="global">
+              <TabsList className="w-full justify-evenly  mt-4">
+                <TabsTrigger value="global">Global</TabsTrigger>
+                <TabsTrigger value="class">{sarpTr("Sınıf", "Class")}</TabsTrigger>
+              </TabsList>
+              <TabsContent value="global">
+                <div className="mx-auto w-full max-w-sm">
+                  <ScrollArea className="w-full h-92 mb-8 rounded-md border">
+                    <div className="p-4 space-y-2">
+                      {globalLeaders ? (
+                        globalLeaders.map((user, index) => (
+                          <React.Fragment key={user.user_id}>
+                            {index > 0 && <Separator className="my-2" />}
+                            <div
+                              className={cn(
+                                "flex items-center gap-3",
+                                user.user_id === me.user_id ? "font-semibold [text-shadow:0_0_5px_#ffffff,0_0_20px_#aaddee]" : "",
+                                index > fall_line ? "text-red-400 [text-shadow:0_0_5px_#ff0000,0_0_20px_#ff0000]" : ""
+                              )}
+                            >
+                              <Badge variant="secondary" className={cn(
+                                index == 0 && "bg-yellow-400 text-black",
+                                index == 1 && "bg-gray-400 text-black",
+                                index == 2 && "bg-orange-400 text-black"
+                              )}>{index + 1}</Badge>
+                              <Avatar>
+                                <AvatarImage alt={user.name} />
+                                <AvatarFallback
+                                  style={{
+                                    backgroundColor: textToColor(user.name),
+                                  }}
+                                >
+                                  {user.name.charAt(0).toUpperCase()}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div className="flex flex-col flex-1">
+                                <span className="text-sm dark:text-white">
+                                  {user.name}
+                                </span>
+                                <span className="text-xs text-muted-foreground">
+                                  {user.class}
+                                </span>
+                              </div>
+                              <Badge
+                                variant="default"
+                                className="h-5 min-w-5 rounded-full px-1 text-center bg-blue-500"
+                              >
+                                {xpToLevel(user.total_xp)}
+                              </Badge>
+                              <Badge
+                                variant="default"
+                                className="h-6 min-w-6 rounded-full px-1 text-center bg-green-500"
+                              >
+                                {user.coins}
+                              </Badge>
+                            </div>
+                          </React.Fragment>
+                        ))
+                      ) : (
+                        <>
+                          <div className="flex items-center gap-3">
+                            <Skeleton className="h-6 w-6 rounded-full" />
+                            <Skeleton className="h-8 w-32" />
+                          </div>
+                          <Separator className="my-2" />
+                          <div className="flex items-center gap-3">
+                            <Skeleton className="h-6 w-6 rounded-full" />
+                            <Skeleton className="h-8 w-32" />
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </ScrollArea>
+                </div>
+              </TabsContent>
+              <TabsContent value="class">
+                <div className="mx-auto w-full max-w-sm">
+                  <ScrollArea className="w-full h-92 mb-8 rounded-md border">
+                    <div className="p-4 space-y-2">
+                      {classLeaders ? (
+                        classLeaders.map((entry, index) => (
+                          <React.Fragment key={entry.class}>
+                            {index > 0 && <Separator className="my-2" />}
+                            <div className="flex items-center gap-3">
+                              <Badge variant="secondary">{index + 1}</Badge>
+                              <Avatar>
+                                <AvatarImage alt={entry.class} />
+                                <AvatarFallback
+                                  style={{
+                                    backgroundColor: textToColor(entry.class),
+                                  }}
+                                >
+                                  {entry.class.slice(0, 2).toUpperCase()}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div className="flex flex-col flex-1">
+                                <span className="text-sm dark:text-white">
+                                  {entry.class}
+                                </span>
+                                <span className="text-xs text-muted-foreground">
+                                  {sarpTr("Toplam XP", "Total XP")}
+                                </span>
+                              </div>
+                              <Badge
+                                variant="default"
+                                className="h-5 min-w-5 rounded-full px-1 text-center bg-blue-500"
+                              >
+                                {entry.t_xp}
+                              </Badge>
+                            </div>
+                          </React.Fragment>
+                        ))
+                      ) : (
+                        <>
+                          <div className="flex items-center gap-3">
+                            <Skeleton className="h-6 w-6 rounded-full" />
+                            <Skeleton className="h-8 w-32" />
+                          </div>
+                          <Separator className="my-2" />
+                          <div className="flex items-center gap-3">
+                            <Skeleton className="h-6 w-6 rounded-full" />
+                            <Skeleton className="h-8 w-32" />
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </ScrollArea>
+                </div>
+              </TabsContent>
+            </Tabs>
+          </DrawerContent>
+        </Drawer>
+      </div>
+    </div>
   );
 }
 // shiiii i love saying shiiiii in my comments shiiiiiiiii
 // shihihiihihihihiiii
+// hi, i would like to say feces if that is ok.
 function textToColor(text: string) {
   let hash = 0;
   for (let i = 0; i < text.length; i++) {

@@ -11,6 +11,7 @@ import { xpToLevel } from "@/lib/progression";
 import { textToColor } from "@/lib/profile";
 import DragonVisuals from "@/components/dragon-visuals";
 import { useLang } from "@/components/lang-provider";
+import { toast } from "sonner";
 
 interface FightReport {
   me: UserProfile;
@@ -59,6 +60,7 @@ export default function FightPage() {
       setMe(payload.me);
     } catch (err) {
       setError(sarpTr("savaş başlatılamadı", "could not start battle"));
+      toast("what");
     } finally {
       setIsFighting(false);
     }
@@ -167,6 +169,9 @@ export default function FightPage() {
               : isFighting
                 ? sarpTr("Savaş başlıyor...", "Battle starting...")
                 : sarpTr("Savaş başlat", "Start battle")}
+          </Button>
+          <Button onClick={()=>{toast("what")}}>
+            what
           </Button>
         </div>
       </section>
